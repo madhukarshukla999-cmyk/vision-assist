@@ -1322,9 +1322,9 @@ def chapter_9_team(d):
         ["Project Name & ID", "Course Name", "Student ID", "Student Name", "Role", "Signature"],
         [
             ["Vision-Assist", "B.Tech (CSE)", "2312140100057", "Saurabh Shukla", "Developer", ""],
-            ["", "", "2312140100001", "Abhijeet Singh", "Developer", ""],
+            ["", "", "2312140100001", "Abhijeet Singh", "Designer", ""],
             ["", "", "2312140100025", "Dhananjay Chaudhary", "Tester", ""],
-            ["", "", "2312140100030", "Madhukar Shukla", "Designer", ""],
+            ["", "", "2312140100030", "Madhukar Shukla", "Developer", ""],
         ],
         widths=[1.3, 1, 1.2, 1.3, 0.9, 1],
         caption="Team details",
