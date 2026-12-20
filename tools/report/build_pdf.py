@@ -16,8 +16,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import content  # noqa: E402
-from html_builder import HtmlDoc  # noqa: E402
+import content
+from html_builder import HtmlDoc
 
 ROOT = HERE.parents[1]
 FONT_DIR = Path(os.environ.get("FONT_DIR", ROOT.parent / ".build" / "fonts"))

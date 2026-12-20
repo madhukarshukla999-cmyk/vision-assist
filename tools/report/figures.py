@@ -106,7 +106,7 @@ def architecture():
     # glasses
     s.box(10, 30, 180, 250, "", GREEN, r=10)
     s.text(100, 48, "Smart Glasses (ESP32-S3)", 12, bold=True)
-    for i, t in enumerate(["OV2640 camera", "Temple push button", "Wi-Fi access point\n/capture endpoint", "MAX98357 amplifier\n+ speaker", "LiPo + TP4056 charger"]):
+    for i, t in enumerate(["OV2640 camera", "Temple push button", "Wi-Fi access point\n/capture endpoint", "MAX98357A + speaker\n(WAV in LittleFS)", "Li-ion + TP4056 + boost"]):
         s.box(25, 65 + i * 42, 150, 34, t, "#ffffff", size=10.5)
     # phone
     s.box(270, 30, 360, 250, "", BLUE, r=10)
@@ -117,12 +117,12 @@ def architecture():
     s.box(285, 165, 100, 44, "Pre-process\n224\u00d7224 RGB", "#ffffff", size=10.5)
     s.box(400, 165, 100, 44, "TFLite INT8\nMobileNetV2", "#ffffff", size=10.5)
     s.box(515, 165, 100, 44, "Decision logic\n(threshold)", "#ffffff", size=10.5)
-    s.box(285, 225, 150, 40, "Text-to-Speech (Eng/Hindi)\n\u2192 WAV sent to glasses", "#ffffff", size=10.5)
+    s.box(285, 225, 150, 40, "Result (note, confidence)\nsent to glasses", "#ffffff", size=10.5)
     s.box(465, 225, 150, 40, "Settings: language,\nspeech rate, volume", "#ffffff", size=10.5)
     s.line([(385, 187), (400, 187)])
     s.line([(500, 187), (515, 187)])
     s.line([(190, 150), (270, 150)], label="JPEG / button", ly=138, size=9.5)
-    s.line([(270, 245), (190, 245)], label="speech audio", ly=233, size=9.5)
+    s.line([(270, 245), (190, 245)], label="result", ly=233, size=9.5)
     s.line([(190, 110), (270, 110)], arrow=False)
     s.text(230, 98, "Wi-Fi", 9.5, italic=True)
     # training
@@ -344,21 +344,23 @@ def quantisation():
 
 
 def hardware_block():
-    s = Svg(640, 220)
-    s.box(240, 70, 160, 80, "ESP32-S3\nmicrocontroller\n(Wi-Fi AP, firmware)", BLUE, size=11, bold=False)
-    s.box(20, 20, 150, 40, "OV2640 2 MP camera", GREEN, size=10.5)
-    s.box(20, 90, 150, 40, "Temple push button", GREEN, size=10.5)
-    s.box(20, 160, 150, 40, "3.7 V 1000 mAh LiPo\n+ TP4056 USB-C charger", ORANGE, size=10)
-    s.box(470, 20, 150, 40, "MAX98357 I2S amplifier", GREEN, size=10.5)
-    s.box(470, 90, 150, 40, "Mini speaker", GREEN, size=10.5)
-    s.box(470, 160, 150, 40, "Android phone\n(compute hub)", BLUE, size=10.5)
-    s.line([(170, 40), (240, 85)], label="camera bus", lx=200, ly=50, size=9)
-    s.line([(170, 110), (240, 110)], label="GPIO", lx=205, ly=100, size=9)
-    s.line([(170, 180), (240, 140)], label="power", lx=200, ly=172, size=9)
-    s.line([(400, 85), (470, 40)], label="I2S audio", lx=440, ly=50, size=9)
-    s.line([(545, 60), (545, 90)])
-    s.line([(400, 135), (470, 175)], label="Wi-Fi", lx=432, ly=168, size=9)
-    s.line([(470, 185), (400, 145)], arrow=True)
+    s = Svg(640, 250)
+    s.box(240, 75, 160, 90, "ESP32-S3-N16R8\n(Wi-Fi, firmware,\nLittleFS WAV prompts)", BLUE, size=11)
+    s.box(15, 10, 160, 38, "OV2640 camera", GREEN, size=10.5)
+    s.box(15, 62, 160, 38, "Push button (GPIO21)", GREEN, size=10.5)
+    s.box(15, 114, 160, 38, "White LED + 2N7000\n(GPIO47)", GREEN, size=10)
+    s.box(15, 180, 160, 52, "3.7 V Li-ion + TP4056\n\u2192 5 V boost converter", ORANGE, size=10)
+    s.box(465, 10, 160, 38, "MAX98357A amplifier", GREEN, size=10.5)
+    s.box(465, 75, 160, 38, "8-ohm speaker", GREEN, size=10.5)
+    s.box(465, 175, 160, 52, "Inference server (Flask)\nreturns note + confidence", BLUE, size=10)
+    s.line([(175, 29), (240, 90)], label="camera bus", lx=215, ly=45, size=9)
+    s.line([(175, 81), (240, 105)], label="GPIO21", lx=205, ly=82, size=9)
+    s.line([(240, 135), (175, 133)], label="GPIO47", lx=208, ly=124, size=9)
+    s.line([(175, 206), (240, 160)], label="5 V / 3.3 V", lx=200, ly=200, size=9)
+    s.line([(400, 90), (465, 29)], label="I2S (GPIO1, 2, 14)", lx=405, ly=40, size=9)
+    s.line([(545, 48), (545, 75)])
+    s.line([(400, 145), (465, 190)], label="JPEG (HTTP POST)", lx=468, ly=158, size=9)
+    s.line([(465, 212), (400, 162)], label="JSON", lx=420, ly=200, size=9)
     return s.render()
 
 

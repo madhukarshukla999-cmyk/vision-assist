@@ -9,8 +9,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import content  # noqa: E402
-from docx_builder import Doc  # noqa: E402
+import content
+from docx_builder import Doc
 
 OUT = HERE.parents[1] / "docs" / "Progress_Report_1_Vision-Assist.docx"
 

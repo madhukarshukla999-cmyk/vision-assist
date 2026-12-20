@@ -12,7 +12,7 @@ from pathlib import Path
 
 from figures import FIGURES
 
-HEADER = ("MPDREG - CSE", "Version 1.0", "M001-Project Synopsis")
+HEADER = ("MPDRECG - CSE", "", "M001-Project Synopsis")
 FOOTER_TITLE = "Vision-Assist: Indian Currency Recognition for the Visually Impaired"
 
 
@@ -120,6 +120,16 @@ class HtmlDoc:
     def raw(self, xml):
         pass
 
+    def photos(self, items, caption, folder=None):
+        folder = Path(folder or self.font_dir.parent / "inputs" / "hw" / "word" / "media")
+        cells = "".join(
+            f'<div class="ph"><img src="data:image/jpeg;base64,{base64.b64encode((folder / f).read_bytes()).decode()}">'
+            f"<div>{html.escape(label)}</div></div>"
+            for f, label in items
+        )
+        self.blocks.append(f'<div class="blk photos">{cells}</div>')
+        self.caption("Figure", caption)
+
     def cover(self, title, guide, students, month_year, department_lines):
         studs = "".join(f"<div>{html.escape(s)}</div>" for s in students)
         dept = "".join(f'<div class="dept">{html.escape(d)}</div>' for d in department_lines)
@@ -218,6 +228,9 @@ table.tbl { width: 100%; border-collapse: collapse; margin: 0 0 10pt 0; font-siz
 table.tbl th, table.tbl td { border: 0.75pt solid #000; padding: 2.5pt 4pt; vertical-align: top; text-align: left; overflow-wrap: break-word; }
 table.tbl th { background: #f2f2f2; font-family: 'C059', serif; text-align: center; font-weight: 700; }
 pre.code { font-family: 'Source Code Pro', monospace; font-size: 8.6pt; line-height: 1.35; background: #f2f2f2; padding: 5pt 8pt; margin: 4pt 0 0 0; white-space: pre-wrap; border-left: 2pt solid #bfbfbf; }
+.photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6pt; margin: 6pt 0 0 0; }
+.ph { text-align: center; font-size: 10pt; border: 0.6pt solid #bfbfbf; padding: 3pt; }
+.ph img { width: 100%; height: 30mm; object-fit: contain; display: block; margin-bottom: 2pt; }
 .fig { text-align: center; margin: 6pt 0 0 0; }
 .fig svg { display: block; margin: 0 auto; }
 .fig.missing { border: 1pt dashed #7f7f7f; display: flex; align-items: center; justify-content: center; }
