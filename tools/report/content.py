@@ -17,7 +17,7 @@ def build(d):
             "Dhananjay Chaudhary (2312140100025)",
             "Madhukar Shukla (2312140100030)",
         ],
-        "[[Month, YYYY]]",
+        "December 2026",
         [
             "Department of Computer Science & Engineering",
             "Maa Pateshwari Devi, Rajkiya Engineering College",
@@ -272,15 +272,18 @@ def chapter_4_description(d):
             "Otherwise it says \u201cCould not see clearly, please hold the note closer\u201d. If the model sees no note, it says so.",
         ]
     )
-    d.figure(
-        "Insert Figure 1 from the synopsis: Level-0 Context Diagram of Vision-Assist",
-        "Level-0 context diagram of Vision-Assist",
-        2.0,
-    )
+    d.figure("context", "Level-0 context diagram of Vision-Assist", 2.0)
     d.p(
         "The context diagram shows the system as a single process with two external entities. The "
         "**visually impaired user** gives a trigger (button press or wake word) and receives the spoken "
         "denomination. The **smart glasses** receive a capture request and return a JPEG frame."
+    )
+    d.figure("architecture", "System architecture: glasses, phone and offline training", 4.2)
+    d.p(
+        "The architecture diagram shows where each part runs. The glasses contain only the camera, button, "
+        "speaker, battery and an ESP32-S3 that talks to the phone over Wi-Fi. The phone runs the wake-word "
+        "engine, the controller, image pre-processing, the TFLite model, the decision logic and text-to-speech. "
+        "Training happens once, offline, on Google Colab, and produces the model file that is copied into the app."
     )
 
     d.h2("4.1 Scope of the Work")
@@ -425,6 +428,10 @@ def chapter_5_methodology(d):
         caption="Project timeline and current status",
     )
     d.p(
+        "The chart below shows the same plan as a timeline."
+    )
+    d.figure("timeline", "Project timeline (Gantt chart)", 2.7)
+    d.p(
         "Work in Month 1 went further than planned on the ML side. The synopsis scheduled baseline training for "
         "Month 2, but a baseline was trained in Month 1 using public data. This gives an early measurement of "
         "how hard the problem is and shows which classes need more data."
@@ -437,21 +444,21 @@ def chapter_5_methodology(d):
         "\u2192 confidence check \u2192 Android TTS speaks the denomination or a fallback message \u2192 audio on the "
         "glasses speaker."
     )
-    d.figure("Insert Figure 2 from the synopsis: Level-1 Data Flow Diagram", "Level-1 data flow diagram", 3.0)
+    d.figure("dfd", "Level-1 data flow diagram", 3.4)
     d.p(
         "The Level-1 DFD breaks the system into five processes: 1.0 Capture Frame, 2.0 Pre-process Image, "
         "3.0 Run TFLite Inference, 4.0 Confidence Check and 5.0 Speak Result. The only data store is D1, the "
         "TFLite model file, which process 3.0 reads. The baseline model produced in this period is the first "
         "version of D1."
     )
-    d.figure("Insert Figure 3 from the synopsis: Use Case Diagram", "Use case diagram", 3.0)
+    d.figure("usecase", "Use case diagram", 3.8)
     d.p(
         "The use case diagram has two actors: the visually impaired user and the smart glasses. The main use "
         "case, Trigger Recognition, includes Capture Currency Image, which includes Classify Denomination, which "
         "includes Announce Result. Handle Low Confidence Fallback extends Classify Denomination. The user can "
         "also Configure Settings such as language and volume."
     )
-    d.figure("Insert Figure 4 from the synopsis: End-to-End Recognition Flowchart", "End-to-end recognition flowchart", 4.2)
+    d.figure("flowchart", "End-to-end recognition flowchart", 8.2)
     d.p(
         "The flowchart adds the error paths. If the Wi-Fi connection is lost, the app reconnects and tells the "
         "user. After inference, the confidence check chooses between speaking the denomination and the fallback "
@@ -529,7 +536,7 @@ def dataset_section(d):
         ],
         caption="Images per class and per split after cleaning",
     )
-    d.figure("Insert results/class_counts.png from results.zip", "Number of images per class", 2.6)
+    d.figure("class_counts", "Number of images per class, split into training, validation and test", 3.0)
     d.p(
         "The data is imbalanced. \u20b9100 has 4,405 images, about one third of the total, while \u20b9200 has only "
         "1,032. Without correction, the model would see \u20b9100 four times as often as \u20b9200 and would be biased "
@@ -622,7 +629,7 @@ def preprocessing_section(d):
         "Horizontal and vertical mirror flips were deliberately not used. A real banknote is never seen in "
         "mirror image, and mirrored numerals and text could teach the model features that never occur."
     )
-    d.figure("Insert results/augmented.png from results.zip", "Examples of augmented training images", 2.0)
+    d.figure("augmentation", "Augmentation types (schematic illustration, not dataset images)", 1.8)
 
 
 def model_section(d):
@@ -654,6 +661,7 @@ def model_section(d):
             "the input to the output when their sizes match, which helps training.",
         ]
     )
+    d.figure("inverted_residual", "MobileNetV2 inverted residual block", 1.7)
     d.p("The computation saving of a depthwise separable convolution compared with a standard convolution is:")
     d.eq("(D\u2096\u00b2\u00b7M\u00b7D\u2093\u00b2 + M\u00b7N\u00b7D\u2093\u00b2) / (D\u2096\u00b2\u00b7M\u00b7N\u00b7D\u2093\u00b2) = 1/N + 1/D\u2096\u00b2")
     d.p(
@@ -661,6 +669,7 @@ def model_section(d):
         "size. With D\u2096 = 3 and a typical N of 64 or more, the ratio is about 1/8 to 1/9."
     )
     d.h3("5.5.3 Vision-Assist Model")
+    d.figure("model", "Vision-Assist model architecture", 1.6)
     d.table(
         ["Layer", "Output shape", "Parameters", "Trainable in stage 1"],
         [
@@ -682,15 +691,16 @@ def model_section(d):
         "layer** has 1,280 \u00d7 7 weights plus 7 biases, which gives 8,967 parameters. Its **softmax** activation "
         "converts the seven raw scores z into probabilities that add up to 1:"
     )
-    d.eq("p\u1d62 = e^(z\u1d62) / \u03a3\u2c7c e^(z\u2c7c)")
+    d.eq("p\u1d62 = e^{z\u1d62} / \u03a3\u2c7c e^{z\u2c7c}")
 
 
 def training_section(d):
     d.h2("5.6 Training Procedure")
     d.p(
         "Training follows the freeze-train-unfreeze-fine-tune method from the TensorFlow transfer learning "
-        "guide [3]."
+        "guide [3]. The full pipeline from raw data to the phone model is shown below."
     )
+    d.figure("pipeline", "Training and conversion pipeline", 1.9)
     d.h3("5.6.1 Stage 1: Training the New Head")
     d.p(
         "The MobileNetV2 base is frozen and only the new dense layer learns. The new layer starts with random "
@@ -759,7 +769,7 @@ def training_section(d):
         widths=[1.2, 1.4, 1.6],
         caption="Training hyperparameters",
     )
-    d.figure("Insert results/training_curves.png from results.zip", "Training and validation accuracy and loss", 2.8)
+    d.figure("upload:training_curves.png", "Training and validation accuracy and loss", 2.8)
 
 
 def results_section(d):
@@ -807,7 +817,8 @@ def results_section(d):
         caption="Per-class recall on the test set",
     )
     d.p("Precision and F1-score per class: [[copy from the classification report in Step 8 of the notebook]].")
-    d.figure("Insert results/confusion_matrix.png from results.zip", "Confusion matrix on the test set", 3.6)
+    d.figure("recall", "Per-class recall on the test set compared with the 90% target", 2.9)
+    d.figure("upload:confusion_matrix.png", "Confusion matrix on the test set", 3.6)
     d.h3("5.7.4 Analysis")
     d.bullets(
         [
@@ -828,7 +839,6 @@ def results_section(d):
             "important for avoiding false announcements.",
         ]
     )
-    d.figure("Insert results/mistakes.png from results.zip", "Examples of misclassified test images", 2.4)
     d.p("Common features of the misclassified images: [[describe after looking at mistakes.png, e.g. dark, blurred, folded, partial notes]].")
     d.h3("5.7.5 Limitations of the Baseline")
     d.bullets(
@@ -901,6 +911,7 @@ def quantisation_section(d):
         "real value r is represented by an integer q with a scale S and a zero point Z:"
     )
     d.eq("r = S \u00b7 (q \u2212 Z)")
+    d.figure("quantisation", "Mapping of floating-point values to 8-bit integers", 1.9)
     d.p(
         "This makes the model about four times smaller and lets phone processors use fast integer arithmetic. "
         "To choose S and Z for each layer, the converter needs to see typical input data. This is called the "
@@ -1058,7 +1069,7 @@ def defect_section(d):
         ["ID", "Module", "Severity", "Root cause", "Action", "Status"],
         [
             ["D-001", "Training", "High", "\u20b9200 and \u20b9500 may be confused (similar colour tones)",
-             "Measured: \u20b9200 recall 92.9%, \u20b9500 86.0%; monitor in confusion matrix", "Open (monitoring)"],
+             "Measured: \u20b9200 recall 92.9%, \u20b9500 86.0%; monitor in confusion matrix", "Monitoring"],
             ["D-002", "Conversion", "Medium", "FP32 model too slow on phone", "INT8 model produced (2.74 MB); latency not yet measured", "In progress"],
             ["D-003", "Android", "High", "Frame fetch fails when Wi-Fi drops", "Timeout, auto-reconnect, spoken message", "Planned"],
             ["D-004", "Voice", "Low", "Re-trigger while TTS is speaking", "Debounce flag during playback", "Planned"],
@@ -1070,7 +1081,7 @@ def defect_section(d):
              "Synthesise speech to WAV and send to ESP32 for I2S playback; Bluetooth earpiece as fallback", "Open"],
             ["D-010", "Data", "High", "Old-series \u20b910/20/50/100 notes missing from synopsis plan", "Added to data protocol under the same labels", "Resolved"],
         ],
-        widths=[0.6, 0.8, 0.7, 1.6, 1.9, 0.8],
+        widths=[0.6, 0.9, 0.85, 1.5, 1.75, 0.95],
         caption="Defect log",
     )
     d.p(
@@ -1102,7 +1113,7 @@ def hardware_section(d):
         caption="Wearable hardware components and status",
     )
     d.p("[[Add the hardware progress details from the team\u2019s hardware document here: purchases, wiring, firmware tests, frame design, photographs.]]")
-    d.figure("Insert photograph or circuit diagram of the glasses hardware", "Wearable hardware prototype", 3.0)
+    d.figure("hardware", "Block diagram of the wearable hardware", 2.7)
 
 
 # ---------------------------------------------------------------- 6

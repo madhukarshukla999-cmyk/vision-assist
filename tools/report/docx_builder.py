@@ -43,6 +43,7 @@ def rpr(font=None, bold=False, italic=False, color=None, size=None, highlight=No
 def _runs(text, base=None):
     base = base or {}
     out = []
+    text = re.sub(r"\^\{(.+?)\}", r"^\1", text)
     for part in re.split(r"(\*\*.+?\*\*|\[\[.+?\]\]|\*[^*\s][^*]*?\*)", text):
         if not part:
             continue
@@ -179,7 +180,7 @@ class Doc:
             f'<w:tblGrid><w:gridCol w:w="{TEXT_WIDTH}"/></w:tblGrid>'
             f'<w:tr><w:trPr><w:trHeight w:val="{h}" w:hRule="exact"/></w:trPr>'
             f'<w:tc><w:tcPr><w:tcW w:w="{TEXT_WIDTH}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>'
-            f'{_p("[[" + placeholder + "]]", "TableHead")}</w:tc></w:tr></w:tbl>'
+            f'{_p("[[Insert figure: " + caption + "]]", "TableHead")}</w:tc></w:tr></w:tbl>'
         )
         self.caption("Figure", caption)
 
