@@ -6,8 +6,7 @@
 **Date:** [DD Month YYYY]
 **Phase:** Month 1, Requirement analysis, dataset protocol and baseline model
 
-> Fill every `[ ... ]` before submitting. The numbers in Section 3 come from
-> `results/summary.json`, which the Colab notebook produces.
+> Before submitting, fill in the date, item 13 and Section 6 (team contributions).
 
 ## 1. Summary
 
@@ -16,7 +15,8 @@ The synopsis has been submitted. Development has started on the AI/ML core
 dataset collection protocol and a complete baseline training pipeline are in
 place. The pipeline covers data loading, transfer learning on MobileNetV2,
 evaluation, and TensorFlow Lite INT8 conversion. A first baseline model has
-been trained on public Kaggle datasets.
+been trained on 13,467 public images. It reaches 84.77% test accuracy
+(83.53% after INT8 conversion, 2.74 MB), against a final target of 95%.
 
 ## 2. Work completed
 
@@ -41,28 +41,42 @@ been trained on public Kaggle datasets.
 Trained on public Kaggle datasets (`omkarshinde23/indian-currency-notes`,
 `abhaysharma01702/indian-currency-dataset`) on Google Colab (NVIDIA T4).
 
-| Item | Value |
-|---|---|
-| Images (train / val / test) | [ ] / [ ] / [ ] |
-| Epochs (frozen + fine-tune) | [ ] + [ ] |
-| Test accuracy, Keras float model | [ ]% |
-| Test accuracy, TFLite INT8 model | [ ]% |
-| Accuracy drop from quantisation | [ ] percentage points (target < 1) |
-| TFLite INT8 model size | [ ] MB (target 2–4 MB) |
-| Chosen confidence threshold | [ ] |
+| Item | Value | Target |
+|---|---|---|
+| Images after cleaning (train / val / test) | 9,423 / 2,022 / 2,022 (13,467 total) | – |
+| Epochs run (frozen + fine-tune) | 10 + 8 | – |
+| Test accuracy, Keras float model | **84.77%** | ≥ 95% |
+| Test accuracy, TFLite INT8 model | **83.53%** | – |
+| Accuracy drop from quantisation | 1.24 percentage points | < 1 |
+| TFLite INT8 model size | **2.74 MB** | 2–4 MB ✔ |
+| Confidence threshold (chosen on validation set) | 0.90 | – |
 
-Per-class recall (target ≥ 90% for every class):
+Images per class: background 1,977; ₹10 1,857; ₹20 1,571; ₹50 1,431;
+₹100 4,405; ₹200 1,032; ₹500 1,194. Class weights were used to compensate for
+the larger ₹100 class.
 
-| ₹10 | ₹20 | ₹50 | ₹100 | ₹200 | ₹500 |
-|---|---|---|---|---|---|
-| [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+Per-class recall on the test set (target ≥ 90% for every class):
+
+| Background | ₹10 | ₹20 | ₹50 | ₹100 | ₹200 | ₹500 |
+|---|---|---|---|---|---|---|
+| 93.3% ✔ | 80.3% | 86.9% | **67.9%** | 85.3% | 92.9% ✔ | 86.0% |
 
 Figures (attach from `results.zip`): training curves (`training_curves.png`),
 confusion matrix (`confusion_matrix.png`), sample images (`samples.png`).
 
-**Observations:** [Write 2–3 lines after looking at the confusion matrix. For
-example: which pairs are confused, whether ₹200 vs ₹500 is a problem, what the
-wrong images in `mistakes.png` have in common.]
+**Observations:**
+
+- The complete pipeline works end to end: raw images → trained model →
+  2.74 MB INT8 TFLite file ready for Android. The model size meets the target.
+- Baseline test accuracy is 84.77%, below the 95% target. Only background and
+  ₹200 reach the 90% per-class recall target.
+- Both training stages ran for their full epoch limit (10 and 8). Early stopping
+  never triggered, which means validation loss was still improving. The model is
+  under-trained, and longer training is the first improvement to try.
+- ₹50 is the weakest class (67.9% recall). The ₹200 vs ₹500 confusion we expected
+  in the synopsis is not the main problem: ₹200 has the best recall of all notes.
+- INT8 quantisation lost 1.24 percentage points, slightly over the 1-point target.
+  If this persists after retraining, quantisation-aware training is the fallback.
 
 **Limitation:** these public datasets may contain several photos of the same
 physical note in both train and test, so this score is likely optimistic. The
@@ -79,6 +93,8 @@ final evaluation will use our own photos, split by physical note.
 
 ## 5. Plan for next period
 
+- Improve the baseline: train longer (early stopping decides when to stop), unfreeze more
+  MobileNetV2 layers, and study the ₹50 errors in the confusion matrix.
 - Collect at least 300 photos per class following the protocol, including the background class.
 - Retrain on combined public data and our own data, and evaluate on our own test set only.
 - Laptop prototype: webcam → classify → speak (Month 3 milestone).
