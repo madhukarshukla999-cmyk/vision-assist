@@ -12,7 +12,7 @@ from pathlib import Path
 
 from figures import FIGURES
 
-HEADER = ("MPDREG - CSE", "Version 1.0", "M001-Project Synopsis")
+HEADER = ("MPDRECG - CSE", "", "M001-Project Synopsis")
 FOOTER_TITLE = "Vision-Assist: Indian Currency Recognition for the Visually Impaired"
 
 

@@ -20,7 +20,7 @@ def build(d):
         "December 2026",
         [
             "Department of Computer Science & Engineering",
-            "Maa Pateshwari Devi, Rajkiya Engineering College",
+            "Maa Pateshwari Devi, Rajkiya Engineering College, Gonda",
             "Dr. A.P.J. Abdul Kalam Technical University",
         ],
     )
