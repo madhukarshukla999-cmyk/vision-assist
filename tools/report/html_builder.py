@@ -12,7 +12,8 @@ from pathlib import Path
 
 from figures import FIGURES
 
-HEADER = ("MPDREG - CSE", "Version 1.0", "M001-Project Synopsis")
+ASSETS = Path(__file__).resolve().parent / "assets"
+HEADER = ("MPDRECG - CSE", "", "M001-Project Synopsis")
 FOOTER_TITLE = "Vision-Assist: Indian Currency Recognition for the Visually Impaired"
 
 
@@ -33,7 +34,10 @@ def inline(text):
 
 
 class HtmlDoc:
-    def __init__(self, font_dir):
+    def __init__(self, font_dir, header=HEADER, footer_title=FOOTER_TITLE, report_type="Project Progress Report",
+                 guide_label="PROJECT GUIDE:"):
+        self.header, self.footer_title = header, footer_title
+        self.report_type, self.guide_label = report_type, guide_label
         self.blocks = []
         self.toc_entries = []
         self.table_no = 0
@@ -120,12 +124,22 @@ class HtmlDoc:
     def raw(self, xml):
         pass
 
+    def photos(self, items, caption, folder=None):
+        folder = Path(folder or ASSETS)
+        cells = "".join(
+            f'<div class="ph"><img src="data:image/jpeg;base64,{base64.b64encode((folder / f).read_bytes()).decode()}">'
+            f"<div>{html.escape(label)}</div></div>"
+            for f, label in items
+        )
+        self.blocks.append(f'<div class="blk photos">{cells}</div>')
+        self.caption("Figure", caption)
+
     def cover(self, title, guide, students, month_year, department_lines):
         studs = "".join(f"<div>{html.escape(s)}</div>" for s in students)
         dept = "".join(f'<div class="dept">{html.escape(d)}</div>' for d in department_lines)
         self.blocks.append(
             f"""<div class="blk cover">
-  <div class="c-report">Project Progress Report</div>
+  <div class="c-report">{html.escape(self.report_type)}</div>
   <div class="c-on">on</div>
   <div class="c-title">{html.escape(title)}</div>
   <div class="c-sub">Submitted in the partial fulfillment of the requirement for the degree of</div>
@@ -133,7 +147,7 @@ class HtmlDoc:
   <div class="c-deg">In</div>
   <div class="c-deg">Computer Science &amp; Engineering</div>
   <div class="c-people">
-    <div><div class="c-lab">PROJECT GUIDE:</div><div class="c-names">{html.escape(guide)}</div></div>
+    <div><div class="c-lab">{html.escape(self.guide_label)}</div><div class="c-names">{html.escape(guide)}</div></div>
     <div><div class="c-lab">SUBMITTED BY:</div><div class="c-names">{studs}</div></div>
   </div>
   <div class="c-month">{html.escape(month_year)}</div>
@@ -144,7 +158,7 @@ class HtmlDoc:
 
     def _logo(self):
         for name in ("logo.png", "logo.jpg", "logo.jpeg"):
-            p = self.font_dir.parent / name
+            p = ASSETS / name
             if p.exists():
                 mime = "image/png" if name.endswith("png") else "image/jpeg"
                 return f'<img src="data:{mime};base64,{base64.b64encode(p.read_bytes()).decode()}">'
@@ -183,8 +197,9 @@ class HtmlDoc:
         toc_block = f'<div class="blk toctitle">Table of Contents</div>{toc}<div class="blk tocend"></div>'
         body = "\n".join(self.blocks).replace('<div class="blk tocmark"></div>', toc_block)
         doc = PAGE_HTML.replace("/*FONTS*/", self._fonts_css()).replace("<!--FLOW-->", body)
-        doc = doc.replace("__H1__", html.escape(HEADER[0])).replace("__H2__", html.escape(HEADER[1]))
-        doc = doc.replace("__H3__", html.escape(HEADER[2])).replace("__FT__", html.escape(FOOTER_TITLE))
+        hd = self.header
+        doc = doc.replace("__H1__", html.escape(hd[0])).replace("__H2__", html.escape(hd[1]))
+        doc = doc.replace("__H3__", html.escape(hd[2])).replace("__FT__", html.escape(self.footer_title))
         Path(path).write_text(doc, encoding="utf-8")
 
 
@@ -218,6 +233,9 @@ table.tbl { width: 100%; border-collapse: collapse; margin: 0 0 10pt 0; font-siz
 table.tbl th, table.tbl td { border: 0.75pt solid #000; padding: 2.5pt 4pt; vertical-align: top; text-align: left; overflow-wrap: break-word; }
 table.tbl th { background: #f2f2f2; font-family: 'C059', serif; text-align: center; font-weight: 700; }
 pre.code { font-family: 'Source Code Pro', monospace; font-size: 8.6pt; line-height: 1.35; background: #f2f2f2; padding: 5pt 8pt; margin: 4pt 0 0 0; white-space: pre-wrap; border-left: 2pt solid #bfbfbf; }
+.photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6pt; margin: 6pt 0 0 0; }
+.ph { text-align: center; font-size: 10pt; border: 0.6pt solid #bfbfbf; padding: 3pt; }
+.ph img { width: 100%; height: 30mm; object-fit: contain; display: block; margin-bottom: 2pt; }
 .fig { text-align: center; margin: 6pt 0 0 0; }
 .fig svg { display: block; margin: 0 auto; }
 .fig.missing { border: 1pt dashed #7f7f7f; display: flex; align-items: center; justify-content: center; }

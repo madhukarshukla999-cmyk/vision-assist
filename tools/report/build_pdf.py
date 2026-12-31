@@ -16,15 +16,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import content  # noqa: E402
-from html_builder import HtmlDoc  # noqa: E402
+import importlib
+
+from html_builder import HtmlDoc
+
+content = importlib.import_module(os.environ.get("REPORT", "content"))
 
 ROOT = HERE.parents[1]
 FONT_DIR = Path(os.environ.get("FONT_DIR", ROOT.parent / ".build" / "fonts"))
 WORK = FONT_DIR.parent
-OUT = ROOT / "docs" / "Progress_Report_1_Vision-Assist.pdf"
+OUT = ROOT / "docs" / getattr(content, "OUTPUT_NAME", "Progress_Report_1_Vision-Assist.pdf")
 
-doc = HtmlDoc(FONT_DIR)
+doc = HtmlDoc(FONT_DIR, **getattr(content, "DOC_OPTIONS", {}))
 content.build(doc)
 html_path = WORK / "report.html"
 doc.save(html_path)
